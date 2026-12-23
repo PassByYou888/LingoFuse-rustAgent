@@ -1,0 +1,21 @@
+[package]
+name = "lingofuse-rust-agent"
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.70"
+description = "Official Rust client for Z-AgentHub over LingoFuse JSON protocol"
+license = "MIT"
+repository = "https://github.com/PassByYou888/LingoFuse-rustAgent"
+
+[lib]
+name = "agenthub"
+path = "src/lib.rs"
+
+[[bin]]
+name = "z_agenthub_probe"
+path = "src/bin/z_agenthub_probe.rs"
+
+[dependencies]
+lingofuse = { path = "vendor/lingofuse" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
