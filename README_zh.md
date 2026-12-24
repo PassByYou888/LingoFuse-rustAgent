@@ -1,8 +1,53 @@
 # LingoFuse-rustAgent — Z-AgentHub 的 Rust 客户端
 
+[English](README.md) | 简体中文
+
 **LingoFuse-rustAgent 是 [Z-AgentHub](https://github.com/PassByYou888/Z-AgentHub) 的官方 Rust 客户端。** 它通过统一的 LingoFuse JSON 协议连接服务端，不包含自建 Python LLM/Agent 服务。
 
 所有智能体能力——本地/远程模型、多模态输入、结构化输出、会话、任务编排、MCP 与鉴权——统一由 Z-AgentHub 提供；本 crate 提供类型化 Rust 客户端、可替换的传输层边界与互通探针。
+
+---
+
+<!-- z-agenthub-language-fit-start -->
+
+## Rust：在交给 Agent 自主执行前，先把护栏做实
+
+可靠的 Agent 运行时，关键不在提示词多聪明，而在工具调用出错时会发生什么。Rust 团队习惯用明确的归属、类型化错误和硬边界思考问题，这个客户端让同样的纪律包住 Agent 驱动的工作。
+
+### 动态工具为什么让 Rust 团队难受
+
+- 所有权、生命周期和异步类型让生成的工具代码难评审，尤其当参数以动态 JSON 进来时。
+- 编译时间和快速变化的生态，不奖励一次性适配器，也不宽容松散的错误处理。
+- 真正危险的地方很少是模型调用本身，而是之后的文件、进程或网络动作。
+
+### 给每个 Agent 动作套上类型化边界
+
+```mermaid
+flowchart LR
+    Hub["Z-AgentHub 计划"] --> Req["JSON 工具请求"]
+    Req --> Validate["类型化校验"]
+    Validate --> Policy{"能力边界允许？"}
+    Policy -- "否" --> Deny["结构化错误"]
+    Policy -- "是" --> Exec["沙箱内执行"]
+    Exec --> Audit["结果与审计记录"]
+    Audit --> Hub
+```
+
+### Rust 客户端能落地什么
+
+- 把传入的工具参数校验成类型化请求，只执行策略允许的文件、进程或网络动作。
+- 让长时服务在高负载下保持存活，把失败呈现为结构化错误，而不是 panic 或静默超时。
+- 规划、模型和会话交给 Z-AgentHub，Rust 继续做有明确能力边界和审计字段的执行器。
+
+### 风险：只会提示词与 Rust 边界
+
+| 风险 | 仅提示词 Agent | Rust 客户端加 Hub |
+| --- | --- | --- |
+| 参数错误 | 模型可能盲目重试 | 类型校验提前拒绝 |
+| 写文件 | 相信生成的路径 | 策略检查能力边界 |
+| 长时故障 | 进程静默退出 | 结构化错误并重启 |
+
+推理和编排归 Z-AgentHub；本仓库提供类型化 Rust 客户端、可替换传输和探针。Rust 守住最后一段可观测的可靠性。
 
 ---
 

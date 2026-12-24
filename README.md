@@ -1,8 +1,53 @@
 # LingoFuse-rustAgent — Rust Client for Z-AgentHub
 
+English | [简体中文](README_zh.md)
+
 **Official Rust client for [Z-AgentHub](https://github.com/PassByYou888/Z-AgentHub).** It connects to the unified LingoFuse JSON protocol and does not contain a self-hosted Python LLM or agent service.
 
 All agent capabilities — local or remote models, multimodal input, structured output, sessions, task orchestration, MCP and authentication — are provided by Z-AgentHub. This crate supplies the typed Rust client, a mockable transport boundary and an interoperability probe.
+
+---
+
+<!-- z-agenthub-language-fit-start -->
+
+## Rust: put real guardrails around autonomy
+
+A reliable Agent runtime is less about clever prompts and more about what happens when a tool call goes wrong. Rust teams already think in explicit ownership, typed errors and hard boundaries; this client lets that discipline wrap Agent-driven work.
+
+### Why dynamic Agent tools strain Rust teams
+
+- Ownership, lifetimes and async types make generated tool code hard to review, especially when parameters arrive as dynamic JSON.
+- Compile times and a fast-moving ecosystem punish throwaway adapters and loose error handling.
+- The risky part is rarely the model call; it is the filesystem, process or network action that follows it.
+
+### A typed boundary around each Agent action
+
+```mermaid
+flowchart LR
+    Hub["Z-AgentHub plan"] --> Req["JSON tool request"]
+    Req --> Validate["Typed validation"]
+    Validate --> Policy{"Capability allowed?"}
+    Policy -- "no" --> Deny["Structured error"]
+    Policy -- "yes" --> Exec["Sandboxed execution"]
+    Exec --> Audit["Result and audit record"]
+    Audit --> Hub
+```
+
+### What the Rust client makes practical
+
+- Validate incoming tool arguments into typed requests, then run only the filesystem, process or network actions your policy allows.
+- Keep long-running services alive under load and surface failures as structured errors instead of panics or silent timeouts.
+- Let Z-AgentHub handle planning, models and sessions while Rust remains the executor with explicit capability boundaries and audit fields.
+
+### Risk: prompt-only vs. Rust boundary
+
+| Risk | Prompt-only Agent | Rust client + Hub |
+| --- | --- | --- |
+| Bad parameters | Model may retry blindly | Typed validation rejects early |
+| File write | Trust the generated path | Policy checks capability |
+| Long outage | Process dies silently | Structured error and restart |
+
+Z-AgentHub owns reasoning and orchestration; this repository supplies the typed Rust client, mockable transport and probe. Rust owns the last mile where reliability is observable.
 
 ---
 
